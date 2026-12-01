@@ -245,17 +245,25 @@ private struct ShelfButtonView: View {
                 pill
             }
             .buttonStyle(.plain)
+        case .playQueue(let videoId, let params):
+            Button {
+                player.playQueue(videoId: videoId, params: params)
+            } label: {
+                pill
+            }
+            .buttonStyle(.plain)
         }
     }
 
     private var pill: some View {
         HStack(spacing: 5) {
-            if case .play = button.action {
+            switch button.action {
+            case .play, .playQueue:
                 Image(systemName: "play.fill")
                     .font(.caption)
-            }
-            Text(button.title)
-            if case .navigate = button.action {
+                Text(button.title)
+            case .navigate:
+                Text(button.title)
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.bold))
             }

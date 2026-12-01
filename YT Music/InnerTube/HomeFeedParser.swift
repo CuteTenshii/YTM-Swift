@@ -92,8 +92,13 @@ nonisolated enum HomeFeedParser {
         let label = button.text?.text ?? ""
         guard !label.isEmpty else { return nil }
 
-        if let watch = button.navigationEndpoint?.watchEndpoint, let playlistId = watch.playlistId {
-            return ShelfButton(title: label, action: .play(videoId: watch.videoId, playlistId: playlistId))
+        if let watch = button.navigationEndpoint?.watchEndpoint {
+            if let playlistId = watch.playlistId {
+                return ShelfButton(title: label, action: .play(videoId: watch.videoId, playlistId: playlistId))
+            }
+            if let videoId = watch.videoId, let params = watch.params {
+                return ShelfButton(title: label, action: .playQueue(videoId: videoId, params: params))
+            }
         }
         if let browse = button.navigationEndpoint?.browseEndpoint, let browseId = browse.browseId {
             let destination = EntityDestination(

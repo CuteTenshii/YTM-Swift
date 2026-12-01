@@ -34,5 +34,7 @@ struct ShelfButton: Identifiable, Sendable {
     enum Action: Sendable, Hashable {
         case navigate(EntityDestination)
         case play(videoId: String?, playlistId: String)
+        /// A queue with no playlist, encoded in the watch endpoint's `params` ("Song mixes").
+        case playQueue(videoId: String, params: String)
     }
 }

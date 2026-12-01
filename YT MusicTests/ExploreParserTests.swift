@@ -104,6 +104,36 @@ struct ExploreParserTests {
         #expect(button.action == .play(videoId: "vid123", playlistId: "PL42"))
     }
 
+    private func headerButton(_ endpoint: String) throws -> ShelfButton {
+        let json = """
+        {"contents":{"singleColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[
+          {"musicCarouselShelfRenderer":{
+            "header":{"musicCarouselShelfBasicHeaderRenderer":{
+              "title":{"runs":[{"text":"Shelf"}]},
+              "moreContentButton":{"buttonRenderer":{
+                "text":{"runs":[{"text":"Button"}]},
+                "navigationEndpoint":\(endpoint)
+              }}
+            }},
+            "contents":[
+              {"musicResponsiveListItemRenderer":{
+                "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Some Song"}]}}}],
+                "playlistItemData":{"videoId":"vid123"}
+              }}
+            ]
+          }}
+        ]}}}}]}}}
+        """
+        let response = try JSONDecoder().decode(BrowseResponse.self, from: Data(json.utf8))
+        return try #require(ExploreParser.parse(response).first?.buttons.first)
+    }
+
+    @Test("A watch-endpoint button with params and no playlist parses as a queue play (Song mixes)")
+    func parsesParamsQueueButton() throws {
+        let button = try headerButton(#"{"watchEndpoint":{"videoId":"vid123","params":"Kgt4bTJi"}}"#)
+        #expect(button.action == .playQueue(videoId: "vid123", params: "Kgt4bTJi"))
+    }
+
     @Test("Chart rows parse their rank and trend arrow")
     func parsesChartRanks() throws {
         func row(_ rank: String, _ icon: String?) -> String {

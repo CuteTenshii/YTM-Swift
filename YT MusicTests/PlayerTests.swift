@@ -84,6 +84,9 @@ nonisolated struct StubRadio: RadioProviding {
     func watchQueue(videoId: String, playlistId: String) async throws -> [Track] {
         watchQueueTracks ?? tracks
     }
+    func watchQueue(videoId: String, params: String) async throws -> [Track] {
+        watchQueueTracks ?? tracks
+    }
 }
 
 @MainActor
@@ -737,6 +740,17 @@ struct PlayerStateQueueTests {
         #expect(p.isShuffled)
         #expect(p.currentIndex == 0)
         #expect(Set(p.queue.compactMap(\.videoId)) == ["a", "b", "c", "d"])
+    }
+
+    @Test("A params queue plays from its seed video")
+    func playQueueStartsAtSeed() async {
+        let p = PlayerState(audio: FakeAudioOutput(), resolver: StubResolver(),
+                            radioProvider: StubRadio(watchQueueTracks: tracks(["a", "b", "c"])))
+
+        await p.loadAndPlayQueue(videoId: "b", params: "Kgt")
+
+        #expect(p.queue.map(\.videoId) == ["a", "b", "c"])
+        #expect(p.nowPlaying?.videoId == "b")
     }
 
     @Test("Enqueuing a playlist next inserts it after the current track")

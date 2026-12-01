@@ -509,17 +509,20 @@ nonisolated final class InnerTubeClient: Sendable, WatchHistoryReporting {
         WatchNextParser.parse(try await nextResponse(videoId: videoId, playlistId: playlistId))
     }
 
-    private func nextResponse(videoId: String, playlistId: String) async throws -> WatchNextResponse {
-        try await post(
-            "next",
-            body: [
-                "videoId": videoId,
-                "playlistId": playlistId,
-                "isAudioOnly": true,
-                "enablePersistentPlaylistPanel": true,
-                "tunerSettingValue": "AUTOMIX_SETTING_NORMAL",
-            ]
-        )
+    func watchQueue(videoId: String, params: String) async throws -> [Track] {
+        WatchNextParser.parse(try await nextResponse(videoId: videoId, params: params))
+    }
+
+    private func nextResponse(videoId: String, playlistId: String? = nil, params: String? = nil) async throws -> WatchNextResponse {
+        var body: [String: Any] = [
+            "videoId": videoId,
+            "isAudioOnly": true,
+            "enablePersistentPlaylistPanel": true,
+            "tunerSettingValue": "AUTOMIX_SETTING_NORMAL",
+        ]
+        body["playlistId"] = playlistId
+        body["params"] = params
+        return try await post("next", body: body)
     }
 
     private func watchNextInfo(for videoId: String) async throws -> WatchNextInfo {

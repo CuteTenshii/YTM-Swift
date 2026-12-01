@@ -237,6 +237,18 @@ final class PlayerState {
         if shuffled { toggleShuffle() }
     }
 
+    func playQueue(videoId: String, params: String) {
+        loadTask?.cancel()
+        radioTask?.cancel()
+        radioTask = Task { await loadAndPlayQueue(videoId: videoId, params: params) }
+    }
+
+    func loadAndPlayQueue(videoId: String, params: String) async {
+        guard let tracks = try? await radioProvider.watchQueue(videoId: videoId, params: params),
+              !tracks.isEmpty else { return }
+        play(tracks, startAt: tracks.firstIndex { $0.videoId == videoId } ?? 0)
+    }
+
     func enqueueAll(playlistId: String, next: Bool) {
         Task { await loadAndEnqueueAll(playlistId: playlistId, next: next) }
     }

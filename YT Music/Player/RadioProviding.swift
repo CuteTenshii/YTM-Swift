@@ -15,6 +15,7 @@ protocol RadioProviding: Sendable {
     func radio(for videoId: String) async throws -> RadioPage
     func continueRadio(_ token: String) async throws -> RadioPage
     func watchQueue(videoId: String, playlistId: String) async throws -> [Track]
+    func watchQueue(videoId: String, params: String) async throws -> [Track]
 }
 
 extension RadioProviding {
