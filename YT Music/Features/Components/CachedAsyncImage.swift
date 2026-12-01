@@ -10,22 +10,44 @@ import ImageIO
 @MainActor
 final class ImageCache {
     static let shared = ImageCache()
-    private let cache: NSCache<NSString, NSImage> = {
-        let cache = NSCache<NSString, NSImage>()
+    private let cache: NSCache<NSURL, Entry> = {
+        let cache = NSCache<NSURL, Entry>()
         cache.totalCostLimit = 96 * 1024 * 1024
         return cache
     }()
+    private var downloads: [URL: Task<Data, Error>] = [:]
+
+    private final class Entry {
+        let image: NSImage
+        /// nil means decoded at the source resolution.
+        let minPixelSize: Int?
+
+        init(image: NSImage, minPixelSize: Int?) {
+            self.image = image
+            self.minPixelSize = minPixelSize
+        }
+
+        func covers(_ size: Int?) -> Bool {
+            guard let minPixelSize else { return true }
+            return size.map { $0 <= minPixelSize } ?? false
+        }
+    }
 
     /// Downsamples so the shorter side is at least `minPixelSize`; nil keeps the source resolution.
     func image(for url: URL, minPixelSize: Int?) async throws -> NSImage {
-        let key = "\(minPixelSize ?? 0)|\(url.absoluteString)" as NSString
-        if let cached = cache.object(forKey: key) { return cached }
-        let (data, _) = try await NetworkSession.shared.data(from: url)
+        let key = url as NSURL
+        if let cached = cache.object(forKey: key), cached.covers(minPixelSize) { return cached.image }
+        let download = downloads[url] ?? Task { try await NetworkSession.shared.data(from: url).0 }
+        downloads[url] = download
+        defer { downloads[url] = nil }
+        let data = try await download.value
         guard let cgImage = await Self.decode(data, minPixelSize: minPixelSize) else {
             throw URLError(.cannotDecodeContentData)
         }
         let image = NSImage(cgImage: cgImage, size: .zero)
-        cache.setObject(image, forKey: key, cost: cgImage.bytesPerRow * cgImage.height)
+        if cache.object(forKey: key)?.covers(minPixelSize) != true {
+            cache.setObject(Entry(image: image, minPixelSize: minPixelSize), forKey: key, cost: cgImage.bytesPerRow * cgImage.height)
+        }
         return image
     }
 
