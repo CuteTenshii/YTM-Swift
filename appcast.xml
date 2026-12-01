@@ -6,6 +6,30 @@
         <description>Updates for YouTube Music, a native macOS client.</description>
         <language>en</language>
         <item>
+            <title>1.5.0</title>
+            <link>https://git.tenshii.moe/Tenshii/YTM-Swift/releases/tag/v1.5.0</link>
+            <sparkle:fullReleaseNotesLink>https://git.tenshii.moe/Tenshii/YTM-Swift/raw/branch/master/CHANGELOG.md</sparkle:fullReleaseNotesLink>
+            <description sparkle:format="markdown"><![CDATA[
+### New
+
+- "Play all" works on Home shelves like "Song mixes" and "Your daily discover"
+- Artist pages show the "Top songs" title with a "Show all" button for the full list
+- The playing song shows a speaker on its artwork in every list
+- Only album tracks are numbered
+
+### Fixes
+
+- "More" on "From your library" opens the Library tab
+- An image shown at several sizes downloads once
+- "Stats for Nerds" appears once in the menu bar
+]]></description>
+            <pubDate>Tue, 01 Dec 2026 22:25:28 +0100</pubDate>
+            <sparkle:version>6</sparkle:version>
+            <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://git.tenshii.moe/Tenshii/YTM-Swift/releases/download/v1.5.0/YouTube%20Music%201.5.0.dmg" length="3408762" type="application/octet-stream" sparkle:edSignature="f2eNB2yemAu5V7iWy+MAAbWM0D/npU3U30ukX/yyDUMTnPcVzM6hi170h1bRm0lH9jaGGPUhm986lY5t+nXXAw=="/>
+        </item>
+        <item>
             <title>1.4.0</title>
             <link>https://git.tenshii.moe/Tenshii/YTM-Swift/releases/tag/v1.4.0</link>
             <sparkle:fullReleaseNotesLink>https://git.tenshii.moe/Tenshii/YTM-Swift/raw/branch/master/CHANGELOG.md</sparkle:fullReleaseNotesLink>

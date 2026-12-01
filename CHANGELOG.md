@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.0 - 2026-12-01
+
+### New
+
+- "Play all" works on Home shelves like "Song mixes" and "Your daily discover"
+- Artist pages show the "Top songs" title with a "Show all" button for the full list
+- The playing song shows a speaker on its artwork in every list
+- Only album tracks are numbered
+
+### Fixes
+
+- "More" on "From your library" opens the Library tab
+- An image shown at several sizes downloads once
+- "Stats for Nerds" appears once in the menu bar
+
 ## 1.4.0 - 2026-11-19
 
 ### New
