@@ -101,7 +101,7 @@ private struct ShelfRow: View {
                 RankLabel(chartRank: chartRank)
             }
 
-            ArtworkView(url: item.thumbnailURL, circular: item.prefersCircularArtwork, size: 44)
+            ArtworkView(url: item.thumbnailURL, circular: item.prefersCircularArtwork, size: 44, isPlaying: isCurrent)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)

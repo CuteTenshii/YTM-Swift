@@ -77,20 +77,14 @@ struct TrackRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Group {
-                if isCurrent {
-                    Image(systemName: "speaker.wave.2.fill")
-                        .font(.caption)
-                        .foregroundStyle(Color.red)
-                } else {
-                    Text("\(track.index)")
-                        .font(.callout.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
+            if !album.isEmpty {
+                Text("\(track.index)")
+                    .font(.callout.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28, alignment: .trailing)
             }
-            .frame(width: 28, alignment: .trailing)
 
-            ArtworkView(url: track.thumbnailURL, size: 40)
+            ArtworkView(url: track.thumbnailURL, size: 40, isPlaying: isCurrent)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title)

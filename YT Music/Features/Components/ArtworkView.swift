@@ -11,6 +11,7 @@ struct ArtworkView: View {
     let url: URL?
     var circular: Bool = false
     let size: CGFloat
+    var isPlaying = false
 
     var body: some View {
         CachedAsyncImage(url: url, pointSize: size) { phase in
@@ -22,6 +23,14 @@ struct ArtworkView: View {
             }
         }
         .frame(width: size, height: size)
+        .overlay {
+            if isPlaying {
+                Color.black.opacity(0.45)
+                Image(systemName: "speaker.wave.2.fill")
+                    .font(.system(size: size * 0.35))
+                    .foregroundStyle(.white)
+            }
+        }
         .clipShape(shape)
         .overlay(shape.strokeBorder(.primary.opacity(0.06), lineWidth: 1))
         .shadow(color: .black.opacity(0.4), radius: 6, y: 3)
