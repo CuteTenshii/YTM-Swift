@@ -82,6 +82,7 @@ struct YT_MusicApp: App {
             StatsForNerdsView(player: player)
         }
         .windowResizability(.contentSize)
+        .commandsRemoved()
 
         // Scenes don't inherit environments, so inject app state again.
         Settings {
