@@ -19,6 +19,8 @@ nonisolated enum EntityPageParser {
         header.collection?.voteOptions = editableHeader?.voteOptions ?? []
 
         var tracks: [Track] = []
+        var tracksTitle = ""
+        var tracksButtons: [ShelfButton] = []
         var shelves: [Shelf] = []
         var continuationToken = continuationToken(from: response.contents)
         var sortOptions: [PlaylistSortOption] = []
@@ -27,6 +29,11 @@ nonisolated enum EntityPageParser {
 
         for section in sections {
             if let shelf = section.listShelf {
+                if tracksTitle.isEmpty, let title = shelf.title?.text, !title.isEmpty {
+                    tracksTitle = title
+                    tracksButtons = [shelf.bottomButton.flatMap { HomeFeedParser.makeShelfButton(from: $0, pageTitle: title) }]
+                        .compactMap(\.self)
+                }
                 if sortOptions.isEmpty {
                     sortOptions = self.sortOptions(shelf.header, updates: response.frameworkUpdates)
                 }
@@ -60,6 +67,8 @@ nonisolated enum EntityPageParser {
         return EntityPage(
             header: header,
             tracks: tracks,
+            tracksTitle: tracksTitle,
+            tracksButtons: tracksButtons,
             shelves: shelves,
             continuationToken: continuationToken,
             shufflePlaylistId: shufflePlaylistId,

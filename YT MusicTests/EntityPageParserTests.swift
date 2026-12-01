@@ -34,6 +34,42 @@ struct EntityPageParserTests {
     }}}
     """
 
+    @Test("An artist's top songs keep their title and Show all button")
+    func parsesArtistTopSongsShelf() throws {
+        let json = """
+        {"header":{"musicImmersiveHeaderRenderer":{"title":{"runs":[{"text":"Some Artist"}]}}},
+         "contents":{"singleColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[
+          {"musicShelfRenderer":{
+            "title":{"runs":[{"text":"Top songs"}]},
+            "contents":[
+              {"musicResponsiveListItemRenderer":{
+                "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Hit"}]}}}],
+                "playlistItemData":{"videoId":"v1"}}},
+              {"musicResponsiveListItemRenderer":{
+                "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Other Hit"}]}}}],
+                "playlistItemData":{"videoId":"v2"}}}
+            ],
+            "bottomText":{"runs":[{"text":"Show all"}]},
+            "bottomEndpoint":{"browseEndpoint":{"browseId":"VLOLAKtop","params":"ggMCCAI%3D",
+              "browseEndpointContextSupportedConfigs":{"browseEndpointContextMusicConfig":{"pageType":"MUSIC_PAGE_TYPE_PLAYLIST"}}}}
+          }}]}}}}]}}}
+        """
+        let response = try JSONDecoder().decode(EntityBrowseResponse.self, from: Data(json.utf8))
+        let page = EntityPageParser.parse(response, fallback: artistDestination)
+
+        #expect(page.tracks.map(\.videoId) == ["v1", "v2"])
+        #expect(page.tracksTitle == "Top songs")
+        let button = try #require(page.tracksButtons.first)
+        #expect(button.title == "Show all")
+        guard case .navigate(let destination) = button.action else {
+            Issue.record("expected a navigate action, got \(button.action)")
+            return
+        }
+        #expect(destination.browseId == "VLOLAKtop")
+        #expect(destination.kind == .playlist)
+        #expect(destination.title == "Top songs")
+    }
+
     @Test("Parses the artist subscribe button state and toggle params")
     func parsesSubscription() throws {
         let response = try JSONDecoder().decode(

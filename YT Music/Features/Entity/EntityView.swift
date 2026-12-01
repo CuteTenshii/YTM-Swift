@@ -141,6 +141,11 @@ struct EntityView: View {
                             .sectionSpacing()
                         }
 
+                        if !page.tracksTitle.isEmpty && !isSearching {
+                            ShelfHeader(shelf: Shelf(title: page.tracksTitle, items: [], buttons: page.tracksButtons))
+                                .sectionSpacing()
+                        }
+
                         tracksSection(page, tracks: visibleTracks, album: album, isSearching: isSearching)
 
                         ForEach(page.shelves) { shelf in

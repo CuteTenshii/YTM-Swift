@@ -50,6 +50,9 @@ struct PlaylistSortOption: Identifiable, Hashable, Sendable {
 struct EntityPage: Sendable {
     var header: EntityHeader
     var tracks: [Track]
+    /// The song list's own header ("Top songs" and its "Show all"), when YouTube titles it.
+    var tracksTitle = ""
+    var tracksButtons: [ShelfButton] = []
     var shelves: [Shelf]
     var continuationToken: String? = nil
     var shufflePlaylistId: String? = nil

@@ -199,7 +199,7 @@ struct ShelfGridView: View {
     }
 }
 
-private struct ShelfHeader: View {
+struct ShelfHeader: View {
     let shelf: Shelf
 
     var body: some View {

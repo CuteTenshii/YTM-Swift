@@ -381,6 +381,13 @@ struct MusicShelfRenderer: Decodable {
     let contents: [CarouselItem]?
     let continuations: [BrowseContinuation]?
     let subheaders: [Subheader]?
+    /// "Show all" under a preview list (an artist's top songs).
+    let bottomText: InnerTubeText?
+    let bottomEndpoint: NavigationEndpoint?
+
+    var bottomButton: ButtonRenderer? {
+        bottomEndpoint.map { ButtonRenderer(text: bottomText, navigationEndpoint: $0) }
+    }
 
     struct Subheader: Decodable {
         let musicSideAlignedItemRenderer: SideAligned?
