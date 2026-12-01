@@ -101,6 +101,9 @@ nonisolated enum HomeFeedParser {
             }
         }
         if let browse = button.navigationEndpoint?.browseEndpoint, let browseId = browse.browseId {
+            if browseId == "FEmusic_library_landing" {
+                return ShelfButton(title: label, action: .openLibrary)
+            }
             let destination = EntityDestination(
                 browseId: browseId,
                 kind: browse.kind ?? .unknown,

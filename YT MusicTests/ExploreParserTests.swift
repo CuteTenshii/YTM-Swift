@@ -134,6 +134,12 @@ struct ExploreParserTests {
         #expect(button.action == .playQueue(videoId: "vid123", params: "Kgt4bTJi"))
     }
 
+    @Test("A button to the library landing opens the Library section")
+    func parsesLibraryButton() throws {
+        let button = try headerButton(#"{"browseEndpoint":{"browseId":"FEmusic_library_landing","params":"ggMEgAKABw%3D%3D"}}"#)
+        #expect(button.action == .openLibrary)
+    }
+
     @Test("Chart rows parse their rank and trend arrow")
     func parsesChartRanks() throws {
         func row(_ rank: String, _ icon: String?) -> String {

@@ -231,6 +231,7 @@ private struct ShelfHeader: View {
 
 private struct ShelfButtonView: View {
     @Environment(PlayerState.self) private var player
+    @Environment(Navigator.self) private var navigator
     let button: ShelfButton
 
     var body: some View {
@@ -252,6 +253,13 @@ private struct ShelfButtonView: View {
                 pill
             }
             .buttonStyle(.plain)
+        case .openLibrary:
+            Button {
+                navigator.section = .library
+            } label: {
+                pill
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -262,7 +270,7 @@ private struct ShelfButtonView: View {
                 Image(systemName: "play.fill")
                     .font(.caption)
                 Text(button.title)
-            case .navigate:
+            case .navigate, .openLibrary:
                 Text(button.title)
                 Image(systemName: "chevron.right")
                     .font(.caption2.weight(.bold))
