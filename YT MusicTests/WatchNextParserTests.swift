@@ -20,6 +20,9 @@ struct WatchNextParserTests {
     {"url":"https://x/2.jpg","width":120,"height":120}]}}},
     {"playlistPanelVideoRenderer":{"videoId":"n2","title":{"runs":[{"text":"Next Song"}]},
     "longBylineText":{"runs":[{"text":"Artist B"}]},"lengthText":{"runs":[{"text":"2:45"}]}}},
+    {"playlistPanelVideoWrapperRenderer":{"primaryRenderer":{"playlistPanelVideoRenderer":{"videoId":"song3",
+    "title":{"runs":[{"text":"Wrapped Song"}]}}},"counterpart":[{"counterpartRenderer":{"playlistPanelVideoRenderer":
+    {"videoId":"video3","title":{"runs":[{"text":"Wrapped Song"}]}}}}]}},
     {"automixPreviewVideoRenderer":{"content":{}}}
     ],"continuations":[{"nextRadioContinuationData":{"continuation":"tok1"}}]}}}}}}]}}}}}
     """
@@ -29,7 +32,7 @@ struct WatchNextParserTests {
         let response = try JSONDecoder().decode(WatchNextResponse.self, from: Data(fixture.utf8))
         let tracks = WatchNextParser.parse(response)
 
-        #expect(tracks.count == 2)   // the automix row has no videoId → skipped
+        #expect(tracks.count == 3)   // the automix row has no videoId → skipped
         #expect(tracks[0].videoId == "seed")
         #expect(tracks[0].title == "Seed Song")
         #expect(tracks[0].subtitle == "Artist A")
@@ -37,6 +40,7 @@ struct WatchNextParserTests {
         #expect(tracks[0].thumbnailURL?.absoluteString == "https://x/2.jpg")  // highest width
         #expect(tracks[1].videoId == "n2")
         #expect(tracks[1].subtitle == "Artist B")
+        #expect(tracks[2].videoId == "song3")   // a signed-in wrapper yields its song, not the music video
     }
 
     @Test("Extracts the panel's continuation token, when present")

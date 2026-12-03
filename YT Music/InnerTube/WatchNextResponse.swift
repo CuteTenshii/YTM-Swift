@@ -112,6 +112,20 @@ struct WatchNextResponse: Decodable {
 
     struct PanelItem: Decodable {
         let playlistPanelVideoRenderer: PanelVideoRenderer?
+        /// Signed-in rows pair the song with its music video; `primaryRenderer` is the song.
+        let playlistPanelVideoWrapperRenderer: Wrapper?
+
+        var video: PanelVideoRenderer? {
+            playlistPanelVideoRenderer ?? playlistPanelVideoWrapperRenderer?.primaryRenderer?.playlistPanelVideoRenderer
+        }
+    }
+
+    struct Wrapper: Decodable {
+        let primaryRenderer: Primary?
+
+        struct Primary: Decodable {
+            let playlistPanelVideoRenderer: PanelVideoRenderer?
+        }
     }
 
     struct PanelVideoRenderer: Decodable {
@@ -176,7 +190,7 @@ nonisolated enum WatchNextParser {
     private static func parse(_ panel: WatchNextResponse.PlaylistPanelRenderer?) -> [Track] {
         var index = 1
         return (panel?.contents ?? []).compactMap { item -> Track? in
-            guard let video = item.playlistPanelVideoRenderer,
+            guard let video = item.video,
                   let videoId = video.videoId else { return nil }
             defer { index += 1 }
             let links = video.longBylineText?.entityLinks ?? []
