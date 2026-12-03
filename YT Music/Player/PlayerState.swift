@@ -281,11 +281,16 @@ final class PlayerState {
     func appendRadio(seed videoId: String) async {
         let page: RadioPage?
         // A fresh radio re-attributes the queue to the new mix; continuing keeps its attribution.
-        let isFreshRadio = radioContinuation == nil
+        var freshMixId: String?
         if let token = radioContinuation {
             page = try? await radioProvider.continueRadio(token)
+        } else if let playlistId = playlistContext,
+                  let automix = try? await radioProvider.automix(for: videoId, after: playlistId) {
+            page = automix.page
+            freshMixId = automix.mixId
         } else {
             page = try? await radioProvider.radio(for: videoId)
+            freshMixId = MixIds.songRadio(for: videoId)
         }
         guard let page else { return }
         guard autoplayEnabled, nowPlaying?.videoId == videoId, repeatMode == .off,
@@ -300,7 +305,7 @@ final class PlayerState {
 
         radioContinuation = page.continuation
         albumContext = ""
-        if isFreshRadio { playlistContext = MixIds.songRadio(for: videoId) }
+        if let freshMixId { playlistContext = freshMixId }
         if queue.isEmpty {
             guard let nowPlaying else { return }
             queue = [nowPlaying.asTrack] + continuation

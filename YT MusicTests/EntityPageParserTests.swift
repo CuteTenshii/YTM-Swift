@@ -126,6 +126,25 @@ struct EntityPageParserTests {
         #expect(page.shareURL?.absoluteString == "https://music.youtube.com/playlist?list=OLAK5uy_album")
     }
 
+    @Test("The queue playlist id comes from the track rows, on album and artist pages alike")
+    func parsesQueuePlaylistId() throws {
+        let fixture = """
+        {"contents":{"singleColumnBrowseResultsRenderer":{"tabs":[{"tabRenderer":{"content":{"sectionListRenderer":{"contents":[
+          {"musicShelfRenderer":{"contents":[
+            {"musicResponsiveListItemRenderer":{
+              "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Song"}]}}}],
+              "overlay":{"musicItemThumbnailOverlayRenderer":{"content":{"musicPlayButtonRenderer":{"playNavigationEndpoint":
+                {"watchEndpoint":{"videoId":"v1","playlistId":"OLAK5uy_album"}}}}}}
+            }}
+          ]}}
+        ]}}}}]}}}
+        """
+        let response = try JSONDecoder().decode(EntityBrowseResponse.self, from: Data(fixture.utf8))
+        let album = EntityDestination(browseId: "MPREb_1", kind: .album, title: "Album", subtitle: "", thumbnailURL: nil)
+        #expect(EntityPageParser.parse(response, fallback: album).queuePlaylistId == "OLAK5uy_album")
+        #expect(EntityPageParser.parse(response, fallback: artistDestination).queuePlaylistId == "OLAK5uy_album")
+    }
+
     private let playlistDestination = EntityDestination(
         browseId: "VLLM", kind: .playlist, title: "Liked Music", subtitle: "", thumbnailURL: nil
     )

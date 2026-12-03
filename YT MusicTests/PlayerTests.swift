@@ -74,9 +74,14 @@ nonisolated struct StubRadio: RadioProviding {
     /// Pages returned by `continueRadio`, keyed by the token, so a test can
     /// chain multiple continuations.
     var continuationPages: [String: RadioPage] = [:]
+    /// The server's automix per queued playlist id.
+    var automixes: [String: (mixId: String, page: RadioPage)] = [:]
 
     func radio(for videoId: String) async throws -> RadioPage {
         RadioPage(tracks: tracks, continuation: continuationToken)
+    }
+    func automix(for videoId: String, after playlistId: String) async throws -> (mixId: String, page: RadioPage)? {
+        automixes[playlistId]
     }
     func continueRadio(_ token: String) async throws -> RadioPage {
         continuationPages[token] ?? RadioPage(tracks: [], continuation: nil)

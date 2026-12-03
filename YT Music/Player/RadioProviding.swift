@@ -13,6 +13,7 @@ struct RadioPage: Sendable {
 
 protocol RadioProviding: Sendable {
     func radio(for videoId: String) async throws -> RadioPage
+    func automix(for videoId: String, after playlistId: String) async throws -> (mixId: String, page: RadioPage)?
     func continueRadio(_ token: String) async throws -> RadioPage
     func watchQueue(videoId: String, playlistId: String) async throws -> [Track]
     func watchQueue(videoId: String, params: String) async throws -> [Track]

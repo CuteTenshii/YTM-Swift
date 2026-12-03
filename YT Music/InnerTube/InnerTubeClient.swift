@@ -500,6 +500,15 @@ nonisolated final class InnerTubeClient: Sendable, WatchHistoryReporting {
         return RadioPage(tracks: WatchNextParser.parse(response), continuation: WatchNextParser.continuationToken(response))
     }
 
+    /// The mix the server continues `playlistId`'s queue into, seeded at `videoId`.
+    func automix(for videoId: String, after playlistId: String) async throws -> (mixId: String, page: RadioPage)? {
+        let queue = try await nextResponse(videoId: videoId, playlistId: playlistId)
+        guard let endpoint = WatchNextParser.automixEndpoint(queue), let mixId = endpoint.playlistId else { return nil }
+        let response = try await nextResponse(videoId: videoId, playlistId: mixId, params: endpoint.params)
+        return (mixId, RadioPage(tracks: WatchNextParser.parse(response),
+                                 continuation: WatchNextParser.continuationToken(response)))
+    }
+
     func continueRadio(_ token: String) async throws -> RadioPage {
         let response: RadioContinuationResponse = try await post("next", body: ["continuation": token])
         return RadioPage(tracks: WatchNextParser.parse(response), continuation: WatchNextParser.continuationToken(response))

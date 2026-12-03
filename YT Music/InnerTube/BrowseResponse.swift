@@ -956,6 +956,7 @@ struct NavigationEndpoint: Decodable {
 
     struct WatchPlaylistEndpoint: Decodable {
         let playlistId: String?
+        let params: String?
     }
 
     struct WatchEndpoint: Decodable {

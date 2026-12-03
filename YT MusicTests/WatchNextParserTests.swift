@@ -23,7 +23,8 @@ struct WatchNextParserTests {
     {"playlistPanelVideoWrapperRenderer":{"primaryRenderer":{"playlistPanelVideoRenderer":{"videoId":"song3",
     "title":{"runs":[{"text":"Wrapped Song"}]}}},"counterpart":[{"counterpartRenderer":{"playlistPanelVideoRenderer":
     {"videoId":"video3","title":{"runs":[{"text":"Wrapped Song"}]}}}}]}},
-    {"automixPreviewVideoRenderer":{"content":{}}}
+    {"automixPreviewVideoRenderer":{"content":{"automixPlaylistVideoRenderer":{"navigationEndpoint":
+    {"watchPlaylistEndpoint":{"playlistId":"RDAMPLOLAK1","params":"wAEB8gECeAE%3D"}}}}}}
     ],"continuations":[{"nextRadioContinuationData":{"continuation":"tok1"}}]}}}}}}]}}}}}
     """
 
@@ -41,6 +42,14 @@ struct WatchNextParserTests {
         #expect(tracks[1].videoId == "n2")
         #expect(tracks[1].subtitle == "Artist B")
         #expect(tracks[2].videoId == "song3")   // a signed-in wrapper yields its song, not the music video
+    }
+
+    @Test("Extracts the automix the queue continues into")
+    func parsesAutomixEndpoint() throws {
+        let response = try JSONDecoder().decode(WatchNextResponse.self, from: Data(fixture.utf8))
+        let endpoint = WatchNextParser.automixEndpoint(response)
+        #expect(endpoint?.playlistId == "RDAMPLOLAK1")
+        #expect(endpoint?.params == "wAEB8gECeAE%3D")
     }
 
     @Test("Extracts the panel's continuation token, when present")

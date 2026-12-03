@@ -56,6 +56,8 @@ struct EntityPage: Sendable {
     var shelves: [Shelf]
     var continuationToken: String? = nil
     var shufflePlaylistId: String? = nil
+    /// The playlist the track list plays as (an album, a playlist, an artist's top songs).
+    var queuePlaylistId: String? = nil
     var isManuallyOrdered = false
     var shareURL: URL? = nil
     var filters: [PlaylistFilter] = []
@@ -71,6 +73,7 @@ struct EntityPage: Sendable {
             tracks: tracks + next.tracks,
             shelves: shelves,
             continuationToken: next.continuationToken,
+            queuePlaylistId: queuePlaylistId,
             isManuallyOrdered: isManuallyOrdered,
             shareURL: shareURL,
             filters: filters,

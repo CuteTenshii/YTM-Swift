@@ -83,7 +83,7 @@ Screens.
 
 - `AudioPlayer` (`@MainActor @Observable` AVPlayer wrapper) publishes to Control Center and media keys via `MPNowPlayingInfoCenter` and routes `MPRemoteCommandCenter` commands back. It holds **two AVPlayers** (`active`/`idle`) for crossfade.
 - `PlayerState` owns the queue, `repeatMode`, and transport, and persists/restores a snapshot via `PlaybackStore` (`UserDefaultsPlaybackStore`; nil in tests). Its init takes optional `AudioOutput`/`StreamResolving`/`AppSettings` for test injection (nil uses the real defaults).
-- **Autoplay**: when a track starts with nothing after it (a one-off from home, or the last album/playlist track) and repeat is off, `maybeContinueWithRadio`/`appendRadio` fetch a radio and append its tracks. A one-off's seed becomes the queue head; explicit `startRadio` still replaces the queue.
+- **Autoplay**: when a track starts with nothing after it (a one-off from home, or the last album/playlist track) and repeat is off, `maybeContinueWithRadio`/`appendRadio` fetch a radio and append its tracks. An album/playlist queue continues into the automix the server names in its `next` panel (`RDAMPL<id>`), falling back to the song's `RDAMVM` radio. A one-off's seed becomes the queue head; explicit `startRadio` still replaces the queue.
 - `VolumeNormalization`: YouTube-style loudness. Tracks louder than the reference level are turned down; quieter ones are left alone.
 - `Handoff`: advertises the playing track as its music.youtube.com URL.
 - `WatchHistory` (in `InnerTube/`): reports plays to YT Music history via the player response's `videostatsPlaybackUrl`/`videostatsWatchtimeUrl`.

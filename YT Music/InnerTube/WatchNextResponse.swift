@@ -114,6 +114,7 @@ struct WatchNextResponse: Decodable {
         let playlistPanelVideoRenderer: PanelVideoRenderer?
         /// Signed-in rows pair the song with its music video; `primaryRenderer` is the song.
         let playlistPanelVideoWrapperRenderer: Wrapper?
+        let automixPreviewVideoRenderer: AutomixPreview?
 
         var video: PanelVideoRenderer? {
             playlistPanelVideoRenderer ?? playlistPanelVideoWrapperRenderer?.primaryRenderer?.playlistPanelVideoRenderer
@@ -125,6 +126,18 @@ struct WatchNextResponse: Decodable {
 
         struct Primary: Decodable {
             let playlistPanelVideoRenderer: PanelVideoRenderer?
+        }
+    }
+
+    struct AutomixPreview: Decodable {
+        let content: Content?
+
+        struct Content: Decodable {
+            let automixPlaylistVideoRenderer: Renderer?
+        }
+
+        struct Renderer: Decodable {
+            let navigationEndpoint: NavigationEndpoint?
         }
     }
 
@@ -205,6 +218,14 @@ nonisolated enum WatchNextParser {
                 albumLink: links.first { $0.kind == .album }
             )
         }
+    }
+
+    /// The mix the queue continues into once it ends.
+    static func automixEndpoint(_ response: WatchNextResponse) -> NavigationEndpoint.WatchPlaylistEndpoint? {
+        panel(of: response)?.contents?.lazy
+            .compactMap { $0.automixPreviewVideoRenderer?.content?.automixPlaylistVideoRenderer?
+                .navigationEndpoint?.watchPlaylistEndpoint }
+            .first
     }
 
     private static func continuationToken(_ panel: WatchNextResponse.PlaylistPanelRenderer?) -> String? {

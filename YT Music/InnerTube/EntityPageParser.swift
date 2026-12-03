@@ -26,6 +26,7 @@ nonisolated enum EntityPageParser {
         var sortOptions: [PlaylistSortOption] = []
         var isManuallyOrdered = false
         var shufflePlaylistId: String?
+        var queuePlaylistId: String?
 
         for section in sections {
             if let shelf = section.listShelf {
@@ -39,6 +40,8 @@ nonisolated enum EntityPageParser {
                 }
                 shufflePlaylistId = shufflePlaylistId ?? shelf.contents?
                     .lazy.compactMap { $0.musicResponsiveListItemRenderer?.navigationEndpoint?.watchPlaylistEndpoint?.playlistId }.first
+                queuePlaylistId = queuePlaylistId ?? shelf.contents?.lazy
+                    .compactMap { $0.musicResponsiveListItemRenderer?.playEndpoint?.watchEndpoint?.playlistId }.first
                 if sortOptions.isEmpty {
                     sortOptions = dropdownSortOptions(shelf)
                 }
@@ -72,6 +75,7 @@ nonisolated enum EntityPageParser {
             shelves: shelves,
             continuationToken: continuationToken,
             shufflePlaylistId: shufflePlaylistId,
+            queuePlaylistId: queuePlaylistId,
             isManuallyOrdered: isManuallyOrdered,
             shareURL: response.microformat?.microformatDataRenderer?.urlCanonical.flatMap(URL.init(string:)),
             filters: filters(chipCloud),
