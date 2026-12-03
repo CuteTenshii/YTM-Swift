@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 - 2026-12-03
+
+### New
+
+- An album or playlist that ends continues into its own mix, like on YouTube Music
+- The queue shows what it is playing from
+- Playing a top song on an artist page queues the artist's full top songs
+
+### Fixes
+
+- Radios and queues no longer drop most of their songs when signed in
+
 ## 1.5.0 - 2026-12-01
 
 ### New

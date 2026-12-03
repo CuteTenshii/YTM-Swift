@@ -6,6 +6,27 @@
         <description>Updates for YouTube Music, a native macOS client.</description>
         <language>en</language>
         <item>
+            <title>1.6.0</title>
+            <link>https://git.tenshii.moe/Tenshii/YTM-Swift/releases/tag/v1.6.0</link>
+            <sparkle:fullReleaseNotesLink>https://git.tenshii.moe/Tenshii/YTM-Swift/raw/branch/master/CHANGELOG.md</sparkle:fullReleaseNotesLink>
+            <description sparkle:format="markdown"><![CDATA[
+### New
+
+- An album or playlist that ends continues into its own mix, like on YouTube Music
+- The queue shows what it is playing from
+- Playing a top song on an artist page queues the artist's full top songs
+
+### Fixes
+
+- Radios and queues no longer drop most of their songs when signed in
+]]></description>
+            <pubDate>Thu, 03 Dec 2026 01:53:50 +0100</pubDate>
+            <sparkle:version>7</sparkle:version>
+            <sparkle:shortVersionString>1.6.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://git.tenshii.moe/Tenshii/YTM-Swift/releases/download/v1.6.0/YouTube%20Music%201.6.0.dmg" length="3437439" type="application/octet-stream" sparkle:edSignature="KIa/aq0zbioFCMKwBtFw+UAM706zUX9tJ+4QJn2E9MpPwEv+6ysle9edA47f6pbhgnPJ7T6HrftqXrLo6gqbAg=="/>
+        </item>
+        <item>
             <title>1.5.0</title>
             <link>https://git.tenshii.moe/Tenshii/YTM-Swift/releases/tag/v1.5.0</link>
             <sparkle:fullReleaseNotesLink>https://git.tenshii.moe/Tenshii/YTM-Swift/raw/branch/master/CHANGELOG.md</sparkle:fullReleaseNotesLink>
