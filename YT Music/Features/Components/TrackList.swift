@@ -62,6 +62,8 @@ struct TrackRow: View {
     var onVote: ((Track, PlaylistItemVote.Status) -> Void)?
     var playlistId: String?
     var queueSource: String?
+    /// The rows are a preview (an artist's top songs), so playing loads the whole playlist.
+    var loadsFullPlaylist = false
 
     @State private var hovering = false
 
@@ -120,10 +122,8 @@ struct TrackRow: View {
         .clipShape(.rect(cornerRadius: 6))
         .contentShape(.rect)
         .onHover { hovering = $0 }
-        .onTapGesture(count: settings.playClickCount) {
-            player.play(tracks, startAt: index, album: album, playlistId: playlistId, source: queueSource)
-        }
-        .playableRow { player.play(tracks, startAt: index, album: album, playlistId: playlistId, source: queueSource) }
+        .onTapGesture(count: settings.playClickCount) { play() }
+        .playableRow { play() }
         .musicContextMenu(
             title: track.title,
             subtitle: track.subtitle,
@@ -142,6 +142,14 @@ struct TrackRow: View {
                     Label("components.track_list.remove_from_playlist", systemImage: "minus.circle")
                 }
             }
+        }
+    }
+
+    private func play() {
+        if loadsFullPlaylist, let playlistId, let videoId = track.videoId {
+            player.playAll(videoId: videoId, playlistId: playlistId)
+        } else {
+            player.play(tracks, startAt: index, album: album, playlistId: playlistId, source: queueSource)
         }
     }
 

@@ -202,7 +202,8 @@ struct EntityView: View {
                 TrackRow(track: track, index: index, tracks: tracks, album: album,
                          canRemove: model.editablePlaylistId != nil, onRemove: removeTrack,
                          onVote: isSearching ? nil : { track, target in Task { await model.vote(track, target) } },
-                         playlistId: playlistId, queueSource: queueSource)
+                         playlistId: playlistId, queueSource: queueSource,
+                         loadsFullPlaylist: model.destination.kind == .artist)
                     .focused($focusedTrack, equals: track.id)
                 if index < tracks.count - 1 {
                     Divider().overlay(.primary.opacity(0.08))
@@ -605,7 +606,12 @@ private struct HeaderView: View {
             HStack(spacing: 12) {
                 if !tracks.isEmpty {
                     Button {
-                        player.play(tracks, startAt: 0, album: album, playlistId: queuePlaylistId, source: queueSource)
+                        if header.kind == .artist, let queuePlaylistId {
+                            player.playAll(videoId: nil, playlistId: queuePlaylistId)
+                        } else {
+                            player.play(tracks, startAt: 0, album: album, playlistId: queuePlaylistId,
+                                        source: queueSource)
+                        }
                     } label: {
                         Label("common.play", systemImage: "play.fill")
                             .font(.headline)
