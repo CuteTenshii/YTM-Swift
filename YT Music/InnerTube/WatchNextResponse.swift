@@ -90,6 +90,15 @@ struct WatchNextResponse: Decodable {
 
     struct MusicQueueRenderer: Decodable {
         let content: QueueContent?
+        let header: QueueHeader?
+    }
+
+    struct QueueHeader: Decodable {
+        let musicQueueHeaderRenderer: Renderer?
+
+        struct Renderer: Decodable {
+            let subtitle: InnerTubeText?
+        }
     }
 
     struct QueueContent: Decodable {
@@ -192,12 +201,22 @@ nonisolated enum WatchNextParser {
         continuationToken(response.continuationContents?.playlistPanelContinuation)
     }
 
-    private static func panel(of response: WatchNextResponse) -> WatchNextResponse.PlaylistPanelRenderer? {
+    /// What the queue is "Playing from": an album, a playlist, or a mix.
+    static func queueSource(_ response: WatchNextResponse) -> String? {
+        let title = queue(of: response)?.header?.musicQueueHeaderRenderer?.subtitle?.text
+        return title?.isEmpty == false ? title : nil
+    }
+
+    private static func queue(of response: WatchNextResponse) -> WatchNextResponse.MusicQueueRenderer? {
         response.contents?
             .singleColumnMusicWatchNextResultsRenderer?
             .tabbedRenderer?.watchNextTabbedResultsRenderer?
             .tabs?.first?.tabRenderer?.content?
-            .musicQueueRenderer?.content?.playlistPanelRenderer
+            .musicQueueRenderer
+    }
+
+    private static func panel(of response: WatchNextResponse) -> WatchNextResponse.PlaylistPanelRenderer? {
+        queue(of: response)?.content?.playlistPanelRenderer
     }
 
     private static func parse(_ panel: WatchNextResponse.PlaylistPanelRenderer?) -> [Track] {

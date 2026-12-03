@@ -13,7 +13,8 @@ struct WatchNextParserTests {
     private let fixture = """
     {"contents":{"singleColumnMusicWatchNextResultsRenderer":{"tabbedRenderer":
     {"watchNextTabbedResultsRenderer":{"tabs":[{"tabRenderer":{"content":
-    {"musicQueueRenderer":{"content":{"playlistPanelRenderer":{"contents":[
+    {"musicQueueRenderer":{"header":{"musicQueueHeaderRenderer":{"title":{"runs":[{"text":"Playing from"}]},
+    "subtitle":{"runs":[{"text":"Discovery"}]}}},"content":{"playlistPanelRenderer":{"contents":[
     {"playlistPanelVideoRenderer":{"videoId":"seed","title":{"runs":[{"text":"Seed Song"}]},
     "longBylineText":{"runs":[{"text":"Artist A"}]},"lengthText":{"runs":[{"text":"3:01"}]},
     "thumbnail":{"thumbnails":[{"url":"https://x/1.jpg","width":60,"height":60},
@@ -42,6 +43,12 @@ struct WatchNextParserTests {
         #expect(tracks[1].videoId == "n2")
         #expect(tracks[1].subtitle == "Artist B")
         #expect(tracks[2].videoId == "song3")   // a signed-in wrapper yields its song, not the music video
+    }
+
+    @Test("Reads the queue header's Playing from name")
+    func parsesQueueSource() throws {
+        let response = try JSONDecoder().decode(WatchNextResponse.self, from: Data(fixture.utf8))
+        #expect(WatchNextParser.queueSource(response) == "Discovery")
     }
 
     @Test("Extracts the automix the queue continues into")

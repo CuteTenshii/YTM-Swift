@@ -131,9 +131,23 @@ private struct QueueListView: View {
                 description: Text("nowplaying.queue.empty.description")
             )
         } else {
-            ScrollViewReader { proxy in
-                queueList
-                    .rowArrowNavigation($focusedTrack, ids: player.queue.map(\.id), proxy: proxy)
+            VStack(alignment: .leading, spacing: 0) {
+                if let source = player.queueSource {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("nowplaying.queue.playing_from")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Text(source)
+                            .font(.headline)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+                }
+                ScrollViewReader { proxy in
+                    queueList
+                        .rowArrowNavigation($focusedTrack, ids: player.queue.map(\.id), proxy: proxy)
+                }
             }
         }
     }

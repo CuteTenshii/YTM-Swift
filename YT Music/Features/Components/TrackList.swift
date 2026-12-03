@@ -61,6 +61,7 @@ struct TrackRow: View {
     let onRemove: (Track) -> Void
     var onVote: ((Track, PlaylistItemVote.Status) -> Void)?
     var playlistId: String?
+    var queueSource: String?
 
     @State private var hovering = false
 
@@ -120,9 +121,9 @@ struct TrackRow: View {
         .contentShape(.rect)
         .onHover { hovering = $0 }
         .onTapGesture(count: settings.playClickCount) {
-            player.play(tracks, startAt: index, album: album, playlistId: playlistId)
+            player.play(tracks, startAt: index, album: album, playlistId: playlistId, source: queueSource)
         }
-        .playableRow { player.play(tracks, startAt: index, album: album, playlistId: playlistId) }
+        .playableRow { player.play(tracks, startAt: index, album: album, playlistId: playlistId, source: queueSource) }
         .musicContextMenu(
             title: track.title,
             subtitle: track.subtitle,

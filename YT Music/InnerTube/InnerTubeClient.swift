@@ -496,17 +496,14 @@ nonisolated final class InnerTubeClient: Sendable, WatchHistoryReporting {
     /// Resend the returned continuation via `continueRadio` to keep the same mix going.
     func radio(for videoId: String) async throws -> RadioPage {
         // RDAMVM<id> is this song's radio.
-        let response = try await nextResponse(videoId: videoId, playlistId: MixIds.songRadio(for: videoId))
-        return RadioPage(tracks: WatchNextParser.parse(response), continuation: WatchNextParser.continuationToken(response))
+        radioPage(try await nextResponse(videoId: videoId, playlistId: MixIds.songRadio(for: videoId)))
     }
 
     /// The mix the server continues `playlistId`'s queue into, seeded at `videoId`.
     func automix(for videoId: String, after playlistId: String) async throws -> (mixId: String, page: RadioPage)? {
         let queue = try await nextResponse(videoId: videoId, playlistId: playlistId)
         guard let endpoint = WatchNextParser.automixEndpoint(queue), let mixId = endpoint.playlistId else { return nil }
-        let response = try await nextResponse(videoId: videoId, playlistId: mixId, params: endpoint.params)
-        return (mixId, RadioPage(tracks: WatchNextParser.parse(response),
-                                 continuation: WatchNextParser.continuationToken(response)))
+        return (mixId, radioPage(try await nextResponse(videoId: videoId, playlistId: mixId, params: endpoint.params)))
     }
 
     func continueRadio(_ token: String) async throws -> RadioPage {
@@ -514,12 +511,17 @@ nonisolated final class InnerTubeClient: Sendable, WatchHistoryReporting {
         return RadioPage(tracks: WatchNextParser.parse(response), continuation: WatchNextParser.continuationToken(response))
     }
 
-    func watchQueue(videoId: String, playlistId: String) async throws -> [Track] {
-        WatchNextParser.parse(try await nextResponse(videoId: videoId, playlistId: playlistId))
+    func watchQueue(videoId: String, playlistId: String) async throws -> RadioPage {
+        radioPage(try await nextResponse(videoId: videoId, playlistId: playlistId))
     }
 
-    func watchQueue(videoId: String, params: String) async throws -> [Track] {
-        WatchNextParser.parse(try await nextResponse(videoId: videoId, params: params))
+    func watchQueue(videoId: String, params: String) async throws -> RadioPage {
+        radioPage(try await nextResponse(videoId: videoId, params: params))
+    }
+
+    private func radioPage(_ response: WatchNextResponse) -> RadioPage {
+        RadioPage(tracks: WatchNextParser.parse(response), continuation: WatchNextParser.continuationToken(response),
+                  source: WatchNextParser.queueSource(response))
     }
 
     private func nextResponse(videoId: String, playlistId: String? = nil, params: String? = nil) async throws -> WatchNextResponse {

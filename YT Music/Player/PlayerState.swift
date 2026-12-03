@@ -58,6 +58,8 @@ final class PlayerState {
     private var albumContext = ""
     private var playlistContext: String?
     private var radioContinuation: String?
+    /// The queue header's "Playing from" name.
+    private(set) var queueSource: String?
 
     private let audio: AudioOutput
     private let resolver: StreamResolving
@@ -133,6 +135,7 @@ final class PlayerState {
         albumContext = ""
         playlistContext = nil
         radioContinuation = nil
+        queueSource = nil
         resetShuffle()
         startTrack(NowPlaying(title: title, subtitle: subtitle, album: album, thumbnailURL: thumbnailURL,
                               videoId: videoId, artists: artists, albumLink: albumLink))
@@ -151,7 +154,8 @@ final class PlayerState {
         )
     }
 
-    func play(_ tracks: [Track], startAt: Int, album: String = "", playlistId: String? = nil) {
+    func play(_ tracks: [Track], startAt: Int, album: String = "", playlistId: String? = nil,
+              source: String? = nil) {
         let playable = tracks.filter { $0.videoId != nil }
         guard !playable.isEmpty else { return }
 
@@ -164,6 +168,7 @@ final class PlayerState {
         queue = playable
         albumContext = album
         playlistContext = playlistId
+        queueSource = source
         currentIndex = index
         radioContinuation = nil
         resetShuffle()
@@ -208,6 +213,7 @@ final class PlayerState {
         guard !playable.isEmpty, let nowPlaying, nowPlaying.videoId == videoId else { return }
         radioContinuation = page.continuation
         playlistContext = MixIds.songRadio(for: videoId)
+        queueSource = page.source
         if let index = playable.firstIndex(where: { $0.videoId == videoId }) {
             queue = playable
             currentIndex = index
@@ -228,12 +234,13 @@ final class PlayerState {
     }
 
     func loadAndPlayAll(videoId: String?, playlistId: String, shuffled: Bool = false) async {
-        guard let tracks = try? await radioProvider.watchQueue(videoId: videoId ?? "", playlistId: playlistId),
-              !tracks.isEmpty else { return }
+        guard let page = try? await radioProvider.watchQueue(videoId: videoId ?? "", playlistId: playlistId),
+              !page.tracks.isEmpty else { return }
+        let tracks = page.tracks
         let start = shuffled
             ? Int.random(in: tracks.indices)
             : videoId.flatMap { id in tracks.firstIndex { $0.videoId == id } } ?? 0
-        play(tracks, startAt: start, playlistId: playlistId)
+        play(tracks, startAt: start, playlistId: playlistId, source: page.source)
         if shuffled { toggleShuffle() }
     }
 
@@ -244,9 +251,9 @@ final class PlayerState {
     }
 
     func loadAndPlayQueue(videoId: String, params: String) async {
-        guard let tracks = try? await radioProvider.watchQueue(videoId: videoId, params: params),
-              !tracks.isEmpty else { return }
-        play(tracks, startAt: tracks.firstIndex { $0.videoId == videoId } ?? 0)
+        guard let page = try? await radioProvider.watchQueue(videoId: videoId, params: params),
+              !page.tracks.isEmpty else { return }
+        play(page.tracks, startAt: page.tracks.firstIndex { $0.videoId == videoId } ?? 0, source: page.source)
     }
 
     func enqueueAll(playlistId: String, next: Bool) {
@@ -254,11 +261,11 @@ final class PlayerState {
     }
 
     func loadAndEnqueueAll(playlistId: String, next: Bool) async {
-        guard let tracks = try? await radioProvider.watchQueue(videoId: "", playlistId: playlistId) else { return }
-        let playable = tracks.filter { $0.videoId != nil }
+        guard let page = try? await radioProvider.watchQueue(videoId: "", playlistId: playlistId) else { return }
+        let playable = page.tracks.filter { $0.videoId != nil }
         guard !playable.isEmpty else { return }
         guard let nowPlaying else {
-            play(playable, startAt: 0, playlistId: playlistId)
+            play(playable, startAt: 0, playlistId: playlistId, source: page.source)
             return
         }
         if queue.isEmpty {
@@ -306,6 +313,7 @@ final class PlayerState {
         radioContinuation = page.continuation
         albumContext = ""
         if let freshMixId { playlistContext = freshMixId }
+        if queueSource == nil { queueSource = page.source }
         if queue.isEmpty {
             guard let nowPlaying else { return }
             queue = [nowPlaying.asTrack] + continuation
@@ -576,6 +584,7 @@ final class PlayerState {
         repeatMode = snapshot.repeatMode
         albumContext = snapshot.album
         playlistContext = snapshot.playlistId
+        queueSource = snapshot.queueSource
         isShuffled = snapshot.isShuffled
         restoredPosition = snapshot.position
         restoredDuration = snapshot.duration
@@ -593,6 +602,7 @@ final class PlayerState {
             album: albumContext,
             isShuffled: isShuffled,
             playlistId: playlistContext,
+            queueSource: queueSource,
             // Mid-load, the engine still reports the previous track's times.
             position: isLoading ? 0 : currentTime,
             duration: isLoading ? 0 : duration

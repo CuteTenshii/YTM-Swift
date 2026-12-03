@@ -120,7 +120,7 @@ struct EntityView: View {
                         }
                     } else {
                         HeaderView(header: page.header, tracks: page.tracks, shufflePlaylistId: page.shufflePlaylistId,
-                                   queuePlaylistId: page.queuePlaylistId, album: album, model: model, topInset: topInset)
+                                   queuePlaylistId: page.queuePlaylistId, queueSource: page.queueSource, album: album, model: model, topInset: topInset)
                             .sectionSpacing()
 
                         if !isSearching && (!page.filters.isEmpty || !page.sortOptions.isEmpty) {
@@ -173,7 +173,7 @@ struct EntityView: View {
                 .frame(maxWidth: .infinity)
                 .sectionSpacing()
         } else if !visibleTracks.isEmpty {
-            trackRows(visibleTracks, album: album, playlistId: page.queuePlaylistId,
+            trackRows(visibleTracks, album: album, playlistId: page.queuePlaylistId, queueSource: page.queueSource,
                       isSearching: isSearching,
                       hasMore: !isSearching && page.continuationToken != nil)
         } else if isSearching && !searchCompleted {
@@ -195,14 +195,14 @@ struct EntityView: View {
     }
 
     @ViewBuilder
-    private func trackRows(_ tracks: [Track], album: String, playlistId: String?,
+    private func trackRows(_ tracks: [Track], album: String, playlistId: String?, queueSource: String?,
                            isSearching: Bool, hasMore: Bool) -> some View {
         ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
             VStack(spacing: 0) {
                 TrackRow(track: track, index: index, tracks: tracks, album: album,
                          canRemove: model.editablePlaylistId != nil, onRemove: removeTrack,
                          onVote: isSearching ? nil : { track, target in Task { await model.vote(track, target) } },
-                         playlistId: playlistId)
+                         playlistId: playlistId, queueSource: queueSource)
                     .focused($focusedTrack, equals: track.id)
                 if index < tracks.count - 1 {
                     Divider().overlay(.primary.opacity(0.08))
@@ -361,6 +361,7 @@ private struct HeaderView: View {
     let tracks: [Track]
     let shufflePlaylistId: String?
     let queuePlaylistId: String?
+    let queueSource: String?
     let album: String
     let model: EntityViewModel
     let topInset: CGFloat
@@ -604,7 +605,7 @@ private struct HeaderView: View {
             HStack(spacing: 12) {
                 if !tracks.isEmpty {
                     Button {
-                        player.play(tracks, startAt: 0, album: album, playlistId: queuePlaylistId)
+                        player.play(tracks, startAt: 0, album: album, playlistId: queuePlaylistId, source: queueSource)
                     } label: {
                         Label("common.play", systemImage: "play.fill")
                             .font(.headline)

@@ -63,6 +63,10 @@ struct EntityPage: Sendable {
     var filters: [PlaylistFilter] = []
     var sortOptions: [PlaylistSortOption] = []
 
+    var queueSource: String? {
+        queuePlaylistId == nil ? nil : header.title
+    }
+
     var isFeed: Bool {
         header.kind == .unknown && tracks.isEmpty
     }

@@ -2707,6 +2707,22 @@
         }
       }
     },
+    "nowplaying.queue.playing_from": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playing from"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture depuis"
+          }
+        }
+      }
+    },
     "nowplaying.queue.remove": {
       "localizations": {
         "en": {

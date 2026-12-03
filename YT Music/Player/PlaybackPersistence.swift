@@ -15,12 +15,13 @@ struct PersistedPlayback: Codable {
     var album: String
     var isShuffled: Bool = false
     var playlistId: String? = nil
+    var queueSource: String? = nil
     var position: Double = 0
     var duration: Double = 0
 
     init(nowPlaying: PlayerState.NowPlaying, tracks: [StoredTrack], currentIndex: Int,
          repeatMode: PlayerState.RepeatMode, album: String, isShuffled: Bool = false,
-         playlistId: String? = nil, position: Double = 0, duration: Double = 0) {
+         playlistId: String? = nil, queueSource: String? = nil, position: Double = 0, duration: Double = 0) {
         self.nowPlaying = nowPlaying
         self.tracks = tracks
         self.currentIndex = currentIndex
@@ -28,6 +29,7 @@ struct PersistedPlayback: Codable {
         self.album = album
         self.isShuffled = isShuffled
         self.playlistId = playlistId
+        self.queueSource = queueSource
         self.position = position
         self.duration = duration
     }
@@ -42,6 +44,7 @@ struct PersistedPlayback: Codable {
         album = try c.decode(String.self, forKey: .album)
         isShuffled = try c.decodeIfPresent(Bool.self, forKey: .isShuffled) ?? false
         playlistId = try c.decodeIfPresent(String.self, forKey: .playlistId)
+        queueSource = try c.decodeIfPresent(String.self, forKey: .queueSource)
         position = try c.decodeIfPresent(Double.self, forKey: .position) ?? 0
         duration = try c.decodeIfPresent(Double.self, forKey: .duration) ?? 0
     }

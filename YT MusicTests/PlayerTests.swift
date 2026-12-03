@@ -76,9 +76,11 @@ nonisolated struct StubRadio: RadioProviding {
     var continuationPages: [String: RadioPage] = [:]
     /// The server's automix per queued playlist id.
     var automixes: [String: (mixId: String, page: RadioPage)] = [:]
+    /// The queue header name every fresh radio and watch queue reports.
+    var source: String? = nil
 
     func radio(for videoId: String) async throws -> RadioPage {
-        RadioPage(tracks: tracks, continuation: continuationToken)
+        RadioPage(tracks: tracks, continuation: continuationToken, source: source)
     }
     func automix(for videoId: String, after playlistId: String) async throws -> (mixId: String, page: RadioPage)? {
         automixes[playlistId]
@@ -86,11 +88,11 @@ nonisolated struct StubRadio: RadioProviding {
     func continueRadio(_ token: String) async throws -> RadioPage {
         continuationPages[token] ?? RadioPage(tracks: [], continuation: nil)
     }
-    func watchQueue(videoId: String, playlistId: String) async throws -> [Track] {
-        watchQueueTracks ?? tracks
+    func watchQueue(videoId: String, playlistId: String) async throws -> RadioPage {
+        RadioPage(tracks: watchQueueTracks ?? tracks, continuation: nil, source: source)
     }
-    func watchQueue(videoId: String, params: String) async throws -> [Track] {
-        watchQueueTracks ?? tracks
+    func watchQueue(videoId: String, params: String) async throws -> RadioPage {
+        RadioPage(tracks: watchQueueTracks ?? tracks, continuation: nil, source: source)
     }
 }
 
