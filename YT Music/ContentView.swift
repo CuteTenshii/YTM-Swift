@@ -467,6 +467,7 @@ private struct NowPlayingBar: View {
                     Text(", ")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .layoutPriority(Double(total - index))
                 }
                 EntityLinkButton(link: link) { navigate(link.destination) }
                     .layoutPriority(Double(total - index))
