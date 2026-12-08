@@ -441,6 +441,18 @@ private struct NowPlayingBar: View {
                     subtitle(nowPlaying)
                 }
             }
+            .contentShape(.rect)
+            .musicContextMenu(
+                title: nowPlaying.title,
+                subtitle: nowPlaying.subtitle,
+                thumbnailURL: nowPlaying.thumbnailURL,
+                videoId: nowPlaying.videoId,
+                playlistId: nil,
+                browseId: nil,
+                artists: nowPlaying.artists,
+                albumLink: nowPlaying.albumLink,
+                likeStatus: player.likeStatus
+            )
         }
     }
 
